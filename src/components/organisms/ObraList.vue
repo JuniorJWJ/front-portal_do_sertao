@@ -29,6 +29,7 @@
 					type="button"
 					class="filter-option"
 					:class="{ active: activeFilterOption === '' }"
+					:aria-pressed="activeFilterOption === ''"
 					@click="clearFilter"
 				>
 					Todos
@@ -39,6 +40,7 @@
 					type="button"
 					class="filter-option"
 					:class="{ active: activeFilterOption === genero.id }"
+					:aria-pressed="activeFilterOption === genero.id"
 					@click="toggleFilterOption(genero.id)"
 				>
 					{{ genero.nome }}
@@ -127,7 +129,7 @@ export default {
 			} catch (error) {
 				console.error(error)
 				this.obras = { obra: [] }
-				this.errorMessage = 'Nenhuma obra encontrada para este gênero.'
+				this.errorMessage = 'Não foi possível carregar as obras deste gênero.'
 			} finally {
 				this.loading = false
 			}

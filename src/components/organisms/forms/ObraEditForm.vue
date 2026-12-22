@@ -219,7 +219,7 @@ export default {
 
 			try {
 				const requests = [
-					api.get(`/obra/${this.obraId}`),
+					api.get(`/obra/${this.obraId}`, getAuthConfig()),
 					api.get('/lista_generos_literarios'),
 				]
 				if (this.allowAuthorChange) {

@@ -26,7 +26,6 @@
 
 <script>
 import { getCurrentUser, isAdmin } from '../../services/auth'
-import { api } from '../../services/api'
 import AppIcon from '../atoms/AppIcon.vue'
 import PageHeader from '../molecules/PageHeader.vue'
 
@@ -87,30 +86,11 @@ export default {
 		},
 	},
 	data() {
+		// O nome vem no próprio token: sem requisição extra.
 		return {
-			userName: '',
+			userName: getCurrentUser()?.nome || '',
 			quickLinks: isAdmin() ? adminLinks : authorLinks,
 		}
-	},
-	methods: {
-		async getProfile(userId) {
-			try {
-				const res = await api.get(`/autor/${userId}`)
-				this.userName = res.data?.autor?.[0]?.nome || ''
-			} catch (error) {
-				console.error(error)
-			}
-		},
-	},
-	mounted() {
-		const currentUser = getCurrentUser()
-
-		if (!currentUser) {
-			this.$router.push({ name: 'LogUserView' })
-			return
-		}
-
-		this.getProfile(currentUser.id)
 	},
 }
 </script>

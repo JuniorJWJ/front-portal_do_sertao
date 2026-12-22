@@ -193,8 +193,10 @@ export default {
 
 			try {
 				await api.post('/create_obra', formData, getAuthConfig())
-				this.$toast.success('Obra cadastrada com sucesso!')
-				this.$router.push({ name: 'ObraView' })
+				this.$toast.success(
+					'Obra cadastrada! Ela aparece em "Gerenciar obras" aguardando aprovação.'
+				)
+				this.$router.push({ name: 'ObraEditList' })
 			} catch (error) {
 				console.error(error)
 				this.submitError =

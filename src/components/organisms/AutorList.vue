@@ -29,6 +29,7 @@
 					type="button"
 					class="filter-option"
 					:class="{ active: activeFilterOption === '' }"
+					:aria-pressed="activeFilterOption === ''"
 					@click="clearFilter"
 				>
 					Todas
@@ -39,6 +40,7 @@
 					type="button"
 					class="filter-option"
 					:class="{ active: activeFilterOption === cidade.id }"
+					:aria-pressed="activeFilterOption === cidade.id"
 					@click="toggleFilterOption(cidade.id)"
 				>
 					{{ cidade.nome }}
@@ -132,7 +134,7 @@ export default {
 			} catch (error) {
 				console.error(error)
 				this.autores = { autor: [] }
-				this.errorMessage = 'Nenhum autor encontrado para esta cidade.'
+				this.errorMessage = 'Não foi possível carregar os autores desta cidade.'
 			} finally {
 				this.loading = false
 			}

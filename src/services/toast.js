@@ -16,12 +16,15 @@ function remove(id) {
 
 export const toastState = state
 
+/** Uso fora de componentes (ex.: interceptors do axios). */
+export const toast = {
+	success: (msg, dur) => add(msg, 'success', dur),
+	error: (msg, dur) => add(msg, 'error', dur),
+	info: (msg, dur) => add(msg, 'info', dur),
+}
+
 export const toastPlugin = {
 	install(app) {
-		app.config.globalProperties.$toast = {
-			success: (msg, dur) => add(msg, 'success', dur),
-			error: (msg, dur) => add(msg, 'error', dur),
-			info: (msg, dur) => add(msg, 'info', dur),
-		}
+		app.config.globalProperties.$toast = toast
 	},
 }

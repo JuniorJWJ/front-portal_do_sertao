@@ -109,7 +109,11 @@ export default {
 			this.loading = true
 
 			try {
-				const res = await api.get(`/lista_obra/autor/${this.userId}`)
+				// Com o token, o backend inclui também as obras pendentes.
+				const res = await api.get(
+					`/lista_obra/autor/${this.userId}`,
+					getAuthConfig()
+				)
 				this.obras = res.data?.obra || []
 			} catch (error) {
 				console.error(error)
@@ -131,10 +135,12 @@ export default {
 
 			try {
 				await api.delete(`/obra/delete/${obra.id}`, getAuthConfig())
+				this.$toast.success('Obra excluída.')
 				await this.getObras()
 			} catch (error) {
 				console.error(error)
-				this.feedback = 'Não foi possível excluir a obra.'
+				this.feedback =
+					error.response?.data?.mensagem || 'Não foi possível excluir a obra.'
 			} finally {
 				this.actingId = null
 			}

@@ -18,7 +18,6 @@
 			<table class="data-table">
 				<thead>
 					<tr>
-						<th scope="col">Código</th>
 						<th scope="col">Nome</th>
 						<th scope="col">Status</th>
 						<th scope="col">Ações</th>
@@ -26,7 +25,6 @@
 				</thead>
 				<tbody v-if="loading">
 					<tr v-for="i in 5" :key="i">
-						<th scope="row"><span class="skeleton skel-text short"></span></th>
 						<td><span class="skeleton skel-text medium"></span></td>
 						<td><span class="skeleton skel-badge"></span></td>
 						<td>
@@ -41,7 +39,6 @@
 				</tbody>
 				<tbody v-else>
 					<tr v-for="item in obras" :key="item.id">
-						<th scope="row">{{ item.id }}</th>
 						<td>{{ item.nome }}</td>
 						<td>
 							<StatusBadge
@@ -138,10 +135,12 @@ export default {
 
 			try {
 				await api.delete(`/obra/delete/${obra.id}`, getAuthConfig())
+				this.$toast.success('Obra excluída.')
 				await this.getObras()
 			} catch (error) {
 				console.error(error)
-				this.feedback = 'Não foi possível excluir a obra.'
+				this.feedback =
+					error.response?.data?.mensagem || 'Não foi possível excluir a obra.'
 			} finally {
 				this.actingId = null
 			}
@@ -152,10 +151,12 @@ export default {
 
 			try {
 				await api.patch(`/obra/approv/${id}`, null, getAuthConfig())
+				this.$toast.success('Obra aprovada e publicada.')
 				await this.getObras()
 			} catch (error) {
 				console.error(error)
-				this.feedback = 'Não foi possível aprovar a obra.'
+				this.feedback =
+					error.response?.data?.mensagem || 'Não foi possível aprovar a obra.'
 			} finally {
 				this.actingId = null
 			}

@@ -51,10 +51,8 @@ export default {
 	name: 'FormLogUser',
 	components: { AppIcon, PasswordField },
 	mounted() {
-		const currentUser = getCurrentUser()
-		if (currentUser) {
-			this.userId = currentUser.id
-			this.$router.push({ name: 'UserView' })
+		if (getCurrentUser()) {
+			this.goAfterLogin()
 		}
 	},
 	data() {
@@ -62,11 +60,19 @@ export default {
 			email: '',
 			password: '',
 			errorMessage: '',
-			id: null,
 			isSubmitting: false,
 		}
 	},
 	methods: {
+		/** Volta para a página que exigiu login, se houver. */
+		goAfterLogin() {
+			const redirect = this.$route.query.redirect
+			if (typeof redirect === 'string' && redirect.startsWith('/')) {
+				this.$router.replace(redirect)
+				return
+			}
+			this.$router.replace({ name: 'UserView' })
+		},
 		async logUser() {
 			this.errorMessage = ''
 
@@ -86,7 +92,7 @@ export default {
 
 				if (tokenjwt) {
 					localStorage.setItem('token', tokenjwt)
-					this.$router.push({ name: 'UserView' })
+					this.goAfterLogin()
 					return
 				}
 

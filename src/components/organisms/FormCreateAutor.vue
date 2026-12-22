@@ -244,8 +244,16 @@ export default {
 			const errors = {}
 			const { form } = this
 
-			if (!form.email) errors.email = 'E-mail é obrigatório.'
-			if (!form.password) errors.password = 'Senha é obrigatória.'
+			if (!form.email) {
+				errors.email = 'E-mail é obrigatório.'
+			} else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+				errors.email = 'Informe um e-mail válido.'
+			}
+			if (!form.password) {
+				errors.password = 'Senha é obrigatória.'
+			} else if (form.password.length < 8) {
+				errors.password = 'A senha deve ter ao menos 8 caracteres.'
+			}
 			if (!form.confirmpassword) {
 				errors.confirmpassword = 'Confirmação de senha é obrigatória.'
 			} else if (form.password !== form.confirmpassword) {
@@ -288,11 +296,10 @@ export default {
 			try {
 				await api.post('/create_autor', formData)
 				this.$toast.success(
-					'Cadastro enviado! Aguarde a aprovação do seu registro no sistema.'
+					'Cadastro enviado! Você poderá entrar assim que um administrador aprovar seu registro.',
+					7000
 				)
-				setTimeout(() => {
-					this.$router.push({ name: 'HomeView' })
-				}, 2000)
+				this.$router.push({ name: 'HomeView' })
 			} catch (error) {
 				console.error(error)
 				this.submitError =

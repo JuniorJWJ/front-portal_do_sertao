@@ -43,11 +43,11 @@
 				<audio controls :src="obra.endereco_audio"></audio>
 			</article>
 
-			<article v-if="obra.endereco_video" class="media-section">
+			<article v-if="videoEmbedUrl" class="media-section">
 				<h2>Vídeo da obra</h2>
 				<div class="video-container">
 					<iframe
-						:src="embedYouTubeURL(obra.endereco_video)"
+						:src="videoEmbedUrl"
 						title="Vídeo da obra"
 						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 						allowfullscreen
@@ -66,7 +66,7 @@
 </template>
 
 <script>
-import { api } from '../../services/api'
+import { api, getAuthConfig } from '../../services/api'
 
 export default {
 	name: 'ObraShow',
@@ -80,32 +80,44 @@ export default {
 			errorMessage: '',
 		}
 	},
+	computed: {
+		videoEmbedUrl() {
+			return this.obra.endereco_video
+				? this.embedYouTubeURL(this.obra.endereco_video)
+				: ''
+		},
+	},
 	methods: {
 		async getObra(id) {
 			this.loading = true
 			this.errorMessage = ''
 
 			try {
-				const res = await api.get(`/obra/${id}`)
+				// Com token, dono/admin enxergam obras ainda pendentes.
+				const res = await api.get(`/obra/${id}`, getAuthConfig())
 				this.obra = res.data.obra[0]
-				await Promise.all([
+				// Metadados são complementares: falha neles não derruba a página.
+				await Promise.allSettled([
 					this.getAutor(this.obra.id_autor),
 					this.getGeneroLiterario(this.obra.id_genero_literario),
 				])
 			} catch (error) {
 				console.error(error)
-				this.errorMessage = 'Não foi possível carregar esta obra.'
+				this.errorMessage =
+					error.response?.status === 404
+						? 'Obra não encontrada ou ainda não publicada.'
+						: 'Não foi possível carregar esta obra.'
 			} finally {
 				this.loading = false
 			}
 		},
 		async getAutor(id) {
-			const res = await api.get(`/autor/${id}`)
-			this.autorNome = res.data.autor[0].nome
+			const res = await api.get(`/autor/${id}`, getAuthConfig())
+			this.autorNome = res.data.autor?.[0]?.nome || ''
 		},
 		async getGeneroLiterario(id) {
 			const res = await api.get(`/genero_literario/${id}`)
-			this.generoNome = res.data.generoLiterario[0].nome
+			this.generoNome = res.data.generoLiterario?.[0]?.nome || ''
 		},
 		goBack() {
 			window.history.back()

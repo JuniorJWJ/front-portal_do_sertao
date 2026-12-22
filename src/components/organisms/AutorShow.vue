@@ -55,7 +55,7 @@
 </template>
 
 <script>
-import { api } from '../../services/api'
+import { api, getAuthConfig } from '../../services/api'
 
 export default {
 	name: 'AutorShow',
@@ -75,22 +75,25 @@ export default {
 			this.errorMessage = ''
 
 			try {
-				const res = await api.get(`/autor/${id}`)
+				const res = await api.get(`/autor/${id}`, getAuthConfig())
 				this.autor = res.data.autor[0]
-				await Promise.all([
+				await Promise.allSettled([
 					this.getCidade(this.autor.id_cidade),
 					this.getObras(this.autor.id),
 				])
 			} catch (error) {
 				console.error(error)
-				this.errorMessage = 'Não foi possível carregar este autor.'
+				this.errorMessage =
+					error.response?.status === 404
+						? 'Autor não encontrado ou ainda não aprovado.'
+						: 'Não foi possível carregar este autor.'
 			} finally {
 				this.loading = false
 			}
 		},
 		async getCidade(id) {
 			const res = await api.get(`/cidade/${id}`)
-			this.cidadeNome = res.data.cidade[0].nome
+			this.cidadeNome = res.data.cidade?.[0]?.nome || ''
 		},
 		async getObras(id) {
 			try {

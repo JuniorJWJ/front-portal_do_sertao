@@ -194,7 +194,11 @@ export default {
 			const errors = {}
 
 			if (!this.autor.nome) errors.nome = 'Nome é obrigatório.'
-			if (!this.autor.email) errors.email = 'E-mail é obrigatório.'
+			if (!this.autor.email) {
+				errors.email = 'E-mail é obrigatório.'
+			} else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.autor.email)) {
+				errors.email = 'Informe um e-mail válido.'
+			}
 
 			this.errors = errors
 			return Object.keys(errors).length === 0
@@ -243,7 +247,7 @@ export default {
 
 			try {
 				const [autorRes, cidadesRes] = await Promise.all([
-					api.get(`/autor/${this.autorId}`),
+					api.get(`/autor/${this.autorId}`, getAuthConfig()),
 					api.get('/lista_cidade'),
 				])
 				this.autor = autorRes.data?.autor?.[0] || this.autor

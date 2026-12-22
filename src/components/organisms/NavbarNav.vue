@@ -40,6 +40,7 @@
 				@click="toggleTheme"
 			>
 				<AppIcon :name="isDark ? 'sun' : 'moon'" :size="18" />
+				<span class="icon-btn-label">{{ isDark ? 'Modo claro' : 'Modo escuro' }}</span>
 			</button>
 
 			<router-link
@@ -80,19 +81,17 @@
 						<span class="dropdown-role">{{ adm ? 'Administrador' : 'Autor' }}</span>
 					</div>
 
-					<template v-if="!adm">
-						<router-link
-							v-for="item in authorDropdownItems"
-							:key="item.to"
-							:to="item.to"
-							class="dropdown-item"
-							role="menuitem"
-							@click="closeAll"
-						>
-							{{ item.label }}
-						</router-link>
-						<hr class="dropdown-divider" />
-					</template>
+					<router-link
+						v-for="item in dropdownItems"
+						:key="item.to"
+						:to="item.to"
+						class="dropdown-item"
+						role="menuitem"
+						@click="closeAll"
+					>
+						{{ item.label }}
+					</router-link>
+					<hr class="dropdown-divider" />
 
 					<button
 						class="dropdown-item danger"
@@ -110,7 +109,7 @@
 </template>
 
 <script>
-import { getCurrentUser, getToken, logout } from '../../services/auth'
+import { getCurrentUser, logout } from '../../services/auth'
 import AppIcon from '../atoms/AppIcon.vue'
 
 const publicItems = [
@@ -121,18 +120,20 @@ const publicItems = [
 	{ to: '/dados_autores', label: 'Gráficos' },
 ]
 
-const adminItems = [
-	{ to: '/edit_autor_list', label: 'Editar Autores' },
-	{ to: '/create_obra', label: 'Criar Obra' },
-	{ to: '/create_autor', label: 'Criar Autor' },
-	{ to: '/edit_obra_list', label: 'Editar Obras' },
+// Itens de perfil ficam no menu do avatar; a navegação principal é só pública.
+const adminDropdownItems = [
+	{ to: '/show_user', label: 'Painel' },
+	{ to: '/edit_autor_list', label: 'Gerenciar autores' },
+	{ to: '/edit_obra_list', label: 'Gerenciar obras' },
+	{ to: '/create_obra', label: 'Cadastrar obra' },
+	{ to: '/perfil', label: 'Meu perfil' },
 ]
 
 const authorDropdownItems = [
-	{ to: '/minhas_obras', label: 'Minhas Obras' },
-	{ to: '/perfil', label: 'Perfil' },
-	{ to: '/edit_perfil', label: 'Editar Perfil' },
-	{ to: '/register_obra', label: 'Registrar Obra' },
+	{ to: '/show_user', label: 'Painel' },
+	{ to: '/minhas_obras', label: 'Minhas obras' },
+	{ to: '/register_obra', label: 'Cadastrar obra' },
+	{ to: '/perfil', label: 'Meu perfil' },
 ]
 
 export default {
@@ -144,9 +145,9 @@ export default {
 		const systemDark =
 			window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
 		return {
-			token: getToken(),
+			token: Boolean(currentUser),
 			adm: currentUser?.adm === 1,
-			userName: currentUser?.nome || currentUser?.email || '',
+			userName: currentUser?.nome || '',
 			menuOpen: false,
 			dropdownOpen: false,
 			theme: savedTheme || (systemDark ? 'dark' : 'light'),
@@ -168,11 +169,10 @@ export default {
 				.toUpperCase()
 		},
 		visibleNavItems() {
-			if (!this.token) return publicItems
-			return this.adm ? [...publicItems, ...adminItems] : publicItems
+			return publicItems
 		},
-		authorDropdownItems() {
-			return authorDropdownItems
+		dropdownItems() {
+			return this.adm ? adminDropdownItems : authorDropdownItems
 		},
 	},
 	watch: {
@@ -190,9 +190,9 @@ export default {
 	methods: {
 		refreshAuth() {
 			const currentUser = getCurrentUser()
-			this.token = getToken()
+			this.token = Boolean(currentUser)
 			this.adm = currentUser?.adm === 1
-			this.userName = currentUser?.nome || currentUser?.email || ''
+			this.userName = currentUser?.nome || ''
 		},
 		toggleTheme() {
 			const next = this.theme === 'dark' ? 'light' : 'dark'
@@ -203,7 +203,8 @@ export default {
 		deslogUser() {
 			logout()
 			this.closeAll()
-			this.$router.push({ name: 'LogUserView' })
+			this.refreshAuth()
+			this.$router.push({ name: 'HomeView' })
 		},
 		closeAll() {
 			this.menuOpen = false
@@ -322,6 +323,11 @@ export default {
 .icon-btn:hover {
 	background: var(--color-primary-soft);
 	color: var(--color-primary-strong);
+}
+
+/* Rótulo do tema só aparece no menu mobile (ícone sozinho no desktop) */
+.icon-btn-label {
+	display: none;
 }
 
 /* ── Avatar + dropdown ────────────────────────────────────────────────── */
@@ -498,6 +504,10 @@ export default {
 		border-radius: var(--radius-sm);
 		font-size: 0.95rem;
 		font-weight: 700;
+	}
+
+	.icon-btn-label {
+		display: inline;
 	}
 
 	.user-menu {

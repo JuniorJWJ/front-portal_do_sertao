@@ -113,7 +113,6 @@
 </template>
 
 <script>
-import { getCurrentUser } from '../../services/auth'
 import { api, getAuthConfig } from '../../services/api'
 import FileDropzone from '../molecules/FileDropzone.vue'
 
@@ -131,7 +130,6 @@ export default {
 			file: null,
 			audioFile: null,
 			generos: [],
-			idAutor: null,
 			errors: {},
 			isSubmitting: false,
 			submitError: '',
@@ -158,12 +156,7 @@ export default {
 				return
 			}
 
-			if (!this.idAutor) {
-				this.submitError =
-					'Não foi possível identificar seu cadastro de autor. Faça login novamente.'
-				return
-			}
-
+			// O autor é identificado pelo token no backend.
 			const formData = new FormData()
 			formData.append('file', this.file)
 			if (this.audioFile) {
@@ -171,7 +164,6 @@ export default {
 			}
 			formData.append('endereco_video', this.form.endereco_video)
 			formData.append('nome', this.form.nome)
-			formData.append('select_autor', this.idAutor)
 			formData.append('select_genero_literario', this.form.genero)
 
 			this.isSubmitting = true
@@ -189,14 +181,6 @@ export default {
 				this.isSubmitting = false
 			}
 		},
-		async getAutor(userId) {
-			try {
-				const res = await api.get(`/autor/${userId}`)
-				this.idAutor = res.data?.autor?.[0]?.id ?? null
-			} catch (error) {
-				console.error(error)
-			}
-		},
 		async getGenerosLiterarios() {
 			try {
 				const res = await api.get('/lista_generos_literarios')
@@ -208,10 +192,6 @@ export default {
 		},
 	},
 	mounted() {
-		const currentUser = getCurrentUser()
-		if (currentUser) {
-			this.getAutor(currentUser.id)
-		}
 		this.getGenerosLiterarios()
 	},
 }

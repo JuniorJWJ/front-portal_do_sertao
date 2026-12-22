@@ -18,7 +18,6 @@
 			<table class="data-table">
 				<thead>
 					<tr>
-						<th scope="col">Código</th>
 						<th scope="col">Autor</th>
 						<th scope="col">Status</th>
 						<th scope="col">Ações</th>
@@ -26,7 +25,6 @@
 				</thead>
 				<tbody v-if="loading">
 					<tr v-for="i in 5" :key="i">
-						<th scope="row"><span class="skeleton skel-text short"></span></th>
 						<td>
 							<div class="author-cell">
 								<span class="skeleton skel-avatar"></span>
@@ -45,7 +43,6 @@
 				</tbody>
 				<tbody v-else>
 					<tr v-for="item in autores" :key="item.id">
-						<th scope="row">{{ item.id }}</th>
 						<td>
 							<div class="author-cell">
 								<img
@@ -53,7 +50,10 @@
 									:alt="`Foto de ${item.nome}`"
 									loading="lazy"
 								/>
-								<span>{{ item.nome }}</span>
+								<span>
+									<strong>{{ item.nome }}</strong>
+									<small>{{ item.email }}</small>
+								</span>
 							</div>
 						</td>
 						<td>
@@ -140,10 +140,12 @@ export default {
 
 			try {
 				await api.delete(`/autor/delete/${autor.id}`, getAuthConfig())
+				this.$toast.success('Autor excluído.')
 				await this.getAutores()
 			} catch (error) {
 				console.error(error)
-				this.feedback = 'Não foi possível excluir o autor.'
+				this.feedback =
+					error.response?.data?.mensagem || 'Não foi possível excluir o autor.'
 			} finally {
 				this.actingId = null
 			}
@@ -154,10 +156,12 @@ export default {
 
 			try {
 				await api.patch(`/autor/approv/${id}`, null, getAuthConfig())
+				this.$toast.success('Autor aprovado. Ele já pode fazer login.')
 				await this.getAutores()
 			} catch (error) {
 				console.error(error)
-				this.feedback = 'Não foi possível aprovar o autor.'
+				this.feedback =
+					error.response?.data?.mensagem || 'Não foi possível aprovar o autor.'
 			} finally {
 				this.actingId = null
 			}
@@ -193,5 +197,14 @@ export default {
 	border-radius: 999px;
 	object-fit: cover;
 	flex: 0 0 auto;
+}
+
+.author-cell strong,
+.author-cell small {
+	display: block;
+}
+
+.author-cell small {
+	color: var(--color-muted);
 }
 </style>
