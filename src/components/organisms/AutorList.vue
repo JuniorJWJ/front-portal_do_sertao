@@ -7,45 +7,21 @@
 				title-id="autores-title"
 				description="Explore autores aprovados por cidade ou nome."
 			/>
-			<label class="search-field" for="autor-search">
-				<span>Buscar autor</span>
-				<span class="input-icon-wrap">
-					<AppIcon class="leading-icon" name="search" :size="18" />
-					<input
-						id="autor-search"
-						v-model="searchQuery"
-						class="form-control has-leading-icon"
-						type="search"
-						placeholder="Digite o nome do autor"
-					/>
-				</span>
-			</label>
+			<SearchField
+				id="autor-search"
+				v-model="searchQuery"
+				label="Buscar autor"
+				placeholder="Digite o nome do autor"
+			/>
 		</div>
 
 		<div class="directory-layout">
-			<aside class="filter-panel" aria-label="Filtro por cidade">
-				<h2>Cidades</h2>
-				<button
-					type="button"
-					class="filter-option"
-					:class="{ active: activeFilterOption === '' }"
-					:aria-pressed="activeFilterOption === ''"
-					@click="clearFilter"
-				>
-					Todas
-				</button>
-				<button
-					v-for="cidade in Cidade.cidade"
-					:key="cidade.id"
-					type="button"
-					class="filter-option"
-					:class="{ active: activeFilterOption === cidade.id }"
-					:aria-pressed="activeFilterOption === cidade.id"
-					@click="toggleFilterOption(cidade.id)"
-				>
-					{{ cidade.nome }}
-				</button>
-			</aside>
+			<FilterPanel
+				v-model="activeFilterOption"
+				title="Cidades"
+				all-label="Todas"
+				:options="Cidade.cidade"
+			/>
 
 			<div class="results-panel" aria-live="polite">
 				<div v-if="loading" class="results-grid">
@@ -92,12 +68,14 @@
 
 <script>
 import { api } from '../../services/api'
-import AppIcon from '../atoms/AppIcon.vue'
+import { normalizeText } from '../../services/youtube'
+import FilterPanel from '../molecules/FilterPanel.vue'
 import PageHeader from '../molecules/PageHeader.vue'
+import SearchField from '../molecules/SearchField.vue'
 
 export default {
 	name: 'AutorList',
-	components: { AppIcon, PageHeader },
+	components: { FilterPanel, PageHeader, SearchField },
 	data() {
 		return {
 			autores: { autor: [] },
@@ -124,21 +102,6 @@ export default {
 				this.loading = false
 			}
 		},
-		async getAutorFiltroCidade(id) {
-			this.loading = true
-			this.errorMessage = ''
-
-			try {
-				const res = await api.get(`/lista_autor/cidade/${id}`)
-				this.autores = res.data || { autor: [] }
-			} catch (error) {
-				console.error(error)
-				this.autores = { autor: [] }
-				this.errorMessage = 'Não foi possível carregar os autores desta cidade.'
-			} finally {
-				this.loading = false
-			}
-		},
 		async getCidades() {
 			try {
 				const res = await api.get('/lista_cidade')
@@ -151,19 +114,6 @@ export default {
 		show_autor(id) {
 			this.$router.push({ name: 'AutorShow', params: { id } })
 		},
-		clearFilter() {
-			this.activeFilterOption = ''
-			this.getAutores()
-		},
-		toggleFilterOption(itemId) {
-			if (this.activeFilterOption === itemId) {
-				this.clearFilter()
-				return
-			}
-
-			this.activeFilterOption = itemId
-			this.getAutorFiltroCidade(itemId)
-		},
 	},
 	mounted() {
 		this.getAutores()
@@ -171,16 +121,20 @@ export default {
 	},
 	computed: {
 		resultQuery() {
-			const autores = this.autores.autor || []
-			const query = this.searchQuery.trim().toLowerCase()
+			const cidade = this.activeFilterOption
+			const autores = (this.autores.autor || []).filter(
+				(item) => !cidade || item.id_cidade === cidade
+			)
+			const terms = normalizeText(this.searchQuery).split(/\s+/).filter(Boolean)
 
-			if (!query) {
+			if (!terms.length) {
 				return autores
 			}
 
-			return autores.filter((item) =>
-				query.split(' ').every((value) => item.nome.toLowerCase().includes(value))
-			)
+			return autores.filter((item) => {
+				const nome = normalizeText(item.nome)
+				return terms.every((value) => nome.includes(value))
+			})
 		},
 	},
 }
@@ -200,12 +154,6 @@ export default {
 	align-items: end;
 }
 
-.search-field {
-	display: grid;
-	gap: var(--space-2);
-	color: var(--color-muted);
-	font-weight: 700;
-}
 
 .directory-layout {
 	display: grid;
@@ -214,42 +162,9 @@ export default {
 	align-items: start;
 }
 
-.filter-panel {
-	position: sticky;
-	top: 112px;
-	display: grid;
-	gap: var(--space-2);
-	padding: var(--space-3);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-md);
-	background: var(--color-surface-muted);
-}
 
-.filter-panel h2 {
-	margin: 0 0 var(--space-2);
-	font-size: 0.9rem;
-	color: var(--color-muted);
-	text-transform: uppercase;
-}
 
-.filter-option {
-	width: 100%;
-	min-height: 40px;
-	padding: 0.55rem 0.7rem;
-	border: 0;
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--color-text);
-	text-align: left;
-	cursor: pointer;
-}
 
-.filter-option:hover,
-.filter-option.active {
-	background: var(--color-surface);
-	color: var(--color-primary-strong);
-	box-shadow: var(--shadow-sm);
-}
 
 .results-grid {
 	display: grid;
@@ -318,19 +233,5 @@ export default {
 		grid-template-columns: 1fr;
 	}
 
-	.filter-panel {
-		position: static;
-		display: flex;
-		overflow-x: auto;
-	}
-
-	.filter-panel h2 {
-		display: none;
-	}
-
-	.filter-option {
-		flex: 0 0 auto;
-		width: auto;
-	}
 }
 </style>

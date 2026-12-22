@@ -307,8 +307,8 @@ export default {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 36px;
-	height: 36px;
+	width: 44px;
+	height: 44px;
 	border: 0;
 	border-radius: var(--radius-sm);
 	background: transparent;
@@ -339,6 +339,7 @@ export default {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.35rem;
+	min-height: 44px;
 	padding: 0.3rem 0.5rem 0.3rem 0.3rem;
 	border: 0;
 	border-radius: var(--radius-sm);
@@ -442,8 +443,8 @@ export default {
 /* ── Hambúrguer ───────────────────────────────────────────────────────── */
 .menu-toggle {
 	display: none;
-	width: 42px;
-	height: 42px;
+	width: 44px;
+	height: 44px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-sm);
 	background: var(--color-surface);

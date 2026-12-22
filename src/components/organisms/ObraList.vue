@@ -7,45 +7,21 @@
 				title-id="obras-title"
 				description="Filtre por gênero literário ou pesquise pelo título."
 			/>
-			<label class="search-field" for="obra-search">
-				<span>Buscar obra</span>
-				<span class="input-icon-wrap">
-					<AppIcon class="leading-icon" name="search" :size="18" />
-					<input
-						id="obra-search"
-						v-model="searchQuery"
-						class="form-control has-leading-icon"
-						type="search"
-						placeholder="Pesquisar obra"
-					/>
-				</span>
-			</label>
+			<SearchField
+				id="obra-search"
+				v-model="searchQuery"
+				label="Buscar obra"
+				placeholder="Pesquisar obra"
+			/>
 		</div>
 
 		<div class="directory-layout">
-			<aside class="filter-panel" aria-label="Filtro por gênero literário">
-				<h2>Gêneros</h2>
-				<button
-					type="button"
-					class="filter-option"
-					:class="{ active: activeFilterOption === '' }"
-					:aria-pressed="activeFilterOption === ''"
-					@click="clearFilter"
-				>
-					Todos
-				</button>
-				<button
-					v-for="genero in GenerosLiterarios.generoLiterario"
-					:key="genero.id"
-					type="button"
-					class="filter-option"
-					:class="{ active: activeFilterOption === genero.id }"
-					:aria-pressed="activeFilterOption === genero.id"
-					@click="toggleFilterOption(genero.id)"
-				>
-					{{ genero.nome }}
-				</button>
-			</aside>
+			<FilterPanel
+				v-model="activeFilterOption"
+				title="Gêneros"
+				all-label="Todos"
+				:options="GenerosLiterarios.generoLiterario"
+			/>
 
 			<div class="results-panel" aria-live="polite">
 				<div v-if="loading" class="results-grid">
@@ -87,12 +63,14 @@
 
 <script>
 import { api } from '../../services/api'
-import AppIcon from '../atoms/AppIcon.vue'
+import { normalizeText } from '../../services/youtube'
+import FilterPanel from '../molecules/FilterPanel.vue'
 import PageHeader from '../molecules/PageHeader.vue'
+import SearchField from '../molecules/SearchField.vue'
 
 export default {
 	name: 'ObraList',
-	components: { AppIcon, PageHeader },
+	components: { FilterPanel, PageHeader, SearchField },
 	data() {
 		return {
 			obras: { obra: [] },
@@ -119,21 +97,6 @@ export default {
 				this.loading = false
 			}
 		},
-		async getObrasFiltroGenero(id) {
-			this.loading = true
-			this.errorMessage = ''
-
-			try {
-				const res = await api.get(`/lista_obra/genero/${id}`)
-				this.obras = res.data || { obra: [] }
-			} catch (error) {
-				console.error(error)
-				this.obras = { obra: [] }
-				this.errorMessage = 'Não foi possível carregar as obras deste gênero.'
-			} finally {
-				this.loading = false
-			}
-		},
 		async getGenerosLiterarios() {
 			try {
 				const res = await api.get('/lista_generos_literarios')
@@ -146,19 +109,6 @@ export default {
 		show_obra(id) {
 			this.$router.push({ name: 'ObraShow', params: { id } })
 		},
-		clearFilter() {
-			this.activeFilterOption = ''
-			this.getObras()
-		},
-		toggleFilterOption(itemId) {
-			if (this.activeFilterOption === itemId) {
-				this.clearFilter()
-				return
-			}
-
-			this.activeFilterOption = itemId
-			this.getObrasFiltroGenero(itemId)
-		},
 	},
 	mounted() {
 		this.getObras()
@@ -166,16 +116,20 @@ export default {
 	},
 	computed: {
 		resultQuery() {
-			const obras = this.obras.obra || []
-			const query = this.searchQuery.trim().toLowerCase()
+			const genero = this.activeFilterOption
+			const obras = (this.obras.obra || []).filter(
+				(item) => !genero || item.id_genero_literario === genero
+			)
+			const terms = normalizeText(this.searchQuery).split(/\s+/).filter(Boolean)
 
-			if (!query) {
+			if (!terms.length) {
 				return obras
 			}
 
-			return obras.filter((item) =>
-				query.split(' ').every((value) => item.nome.toLowerCase().includes(value))
-			)
+			return obras.filter((item) => {
+				const nome = normalizeText(item.nome)
+				return terms.every((value) => nome.includes(value))
+			})
 		},
 	},
 }
@@ -195,12 +149,6 @@ export default {
 	align-items: end;
 }
 
-.search-field {
-	display: grid;
-	gap: var(--space-2);
-	color: var(--color-muted);
-	font-weight: 700;
-}
 
 .directory-layout {
 	display: grid;
@@ -209,42 +157,9 @@ export default {
 	align-items: start;
 }
 
-.filter-panel {
-	position: sticky;
-	top: 112px;
-	display: grid;
-	gap: var(--space-2);
-	padding: var(--space-3);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-md);
-	background: var(--color-surface-muted);
-}
 
-.filter-panel h2 {
-	margin: 0 0 var(--space-2);
-	font-size: 0.9rem;
-	color: var(--color-muted);
-	text-transform: uppercase;
-}
 
-.filter-option {
-	width: 100%;
-	min-height: 40px;
-	padding: 0.55rem 0.7rem;
-	border: 0;
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--color-text);
-	text-align: left;
-	cursor: pointer;
-}
 
-.filter-option:hover,
-.filter-option.active {
-	background: var(--color-surface);
-	color: var(--color-primary-strong);
-	box-shadow: var(--shadow-sm);
-}
 
 .results-grid {
 	display: grid;
@@ -327,19 +242,5 @@ export default {
 		grid-template-columns: 1fr;
 	}
 
-	.filter-panel {
-		position: static;
-		display: flex;
-		overflow-x: auto;
-	}
-
-	.filter-panel h2 {
-		display: none;
-	}
-
-	.filter-option {
-		flex: 0 0 auto;
-		width: auto;
-	}
 }
 </style>

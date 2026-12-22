@@ -7,21 +7,16 @@
 				<p class="muted">Use sua conta aprovada para gerenciar perfil e obras.</p>
 			</div>
 
-			<label for="login">
-				<span>Email</span>
-				<span class="input-icon-wrap">
-					<AppIcon class="leading-icon" name="mail" :size="18" />
-					<input
-						id="login"
-						v-model.trim="email"
-						type="email"
-						name="email"
-						class="form-control has-leading-icon"
-						autocomplete="email"
-						required
-					/>
-				</span>
-			</label>
+			<FormField
+				id="login"
+				v-model.trim="email"
+				label="Email"
+				type="email"
+				name="email"
+				icon="mail"
+				autocomplete="email"
+				required
+			/>
 
 			<PasswordField
 				id="password"
@@ -33,10 +28,16 @@
 				{{ errorMessage }}
 			</p>
 
-			<button type="submit" class="ui-button" :disabled="isSubmitting">
-				<span v-if="isSubmitting" class="btn-spinner" aria-hidden="true"></span>
-				{{ isSubmitting ? 'Entrando...' : 'Entrar' }}
-			</button>
+			<SubmitButton
+				:loading="isSubmitting"
+				label="Entrar"
+				loading-label="Entrando..."
+			/>
+
+			<p class="form-footer">
+				Ainda não tem conta?
+				<router-link to="/register_autor">Cadastre-se como autor</router-link>
+			</p>
 		</form>
 	</section>
 </template>
@@ -44,12 +45,13 @@
 <script>
 import { getCurrentUser } from '../../services/auth'
 import { api } from '../../services/api'
-import AppIcon from '../atoms/AppIcon.vue'
+import SubmitButton from '../atoms/SubmitButton.vue'
+import FormField from '../molecules/FormField.vue'
 import PasswordField from '../molecules/PasswordField.vue'
 
 export default {
 	name: 'FormLogUser',
-	components: { AppIcon, PasswordField },
+	components: { FormField, PasswordField, SubmitButton },
 	mounted() {
 		if (getCurrentUser()) {
 			this.goAfterLogin()
@@ -128,13 +130,6 @@ export default {
 	border-radius: var(--radius-lg);
 	background: var(--color-surface);
 	box-shadow: var(--shadow-md);
-}
-
-label {
-	display: grid;
-	gap: var(--space-2);
-	color: var(--color-muted);
-	font-weight: 700;
 }
 
 </style>

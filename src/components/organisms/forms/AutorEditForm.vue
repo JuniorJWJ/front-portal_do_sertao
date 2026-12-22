@@ -11,108 +11,51 @@
 				<h1 id="autor-edit-title" class="page-title">{{ title }}</h1>
 			</div>
 
-			<label class="field" for="nome">
-				<span>Nome</span>
-				<input
-					id="nome"
-					v-model.trim="autor.nome"
-					type="text"
-					name="nome"
-					class="form-control"
-					autocomplete="name"
-					:aria-invalid="Boolean(errors.nome)"
-					aria-describedby="nome-error"
-				/>
-				<p v-if="errors.nome" id="nome-error" class="field-error">
-					{{ errors.nome }}
-				</p>
-			</label>
-
-			<label class="field" for="email">
-				<span>Email</span>
-				<input
-					id="email"
-					v-model.trim="autor.email"
-					type="email"
-					name="email"
-					class="form-control"
-					autocomplete="email"
-					:aria-invalid="Boolean(errors.email)"
-					aria-describedby="email-error"
-				/>
-				<p v-if="errors.email" id="email-error" class="field-error">
-					{{ errors.email }}
-				</p>
-			</label>
-
-			<label class="field" for="profissao">
-				<span>Profissão</span>
-				<input
-					id="profissao"
-					v-model.trim="autor.profissao"
-					type="text"
-					name="profissao"
-					class="form-control"
-				/>
-			</label>
-
-			<label class="field" for="biografia">
-				<span>Biografia</span>
-				<textarea
-					id="biografia"
-					v-model.trim="autor.biografia"
-					name="biografia"
-					rows="4"
-					class="form-control"
-				></textarea>
-			</label>
-
-			<label class="field" for="select_cidade">
-				<span>Cidade</span>
-				<select
-					id="select_cidade"
-					v-model="autor.id_cidade"
-					name="select_cidade"
-					class="form-select"
-				>
-					<option disabled value="">Selecione a cidade</option>
-					<option v-for="cidade in cidades" :key="cidade.id" :value="cidade.id">
-						{{ cidade.nome }}
-					</option>
-				</select>
-			</label>
-
-			<label class="field" for="genero">
-				<span>Gênero</span>
-				<select
-					id="genero"
-					v-model="autor.genero"
-					name="genero"
-					class="form-select"
-				>
-					<option disabled value="">Selecione</option>
-					<option>Masculino</option>
-					<option>Feminino</option>
-					<option>Prefiro não informar</option>
-				</select>
-			</label>
-
-			<label class="field" for="cor_de_pele">
-				<span>Cor/Raça</span>
-				<select
-					id="cor_de_pele"
-					v-model="autor.cor_de_pele"
-					name="cor_de_pele"
-					class="form-select"
-				>
-					<option disabled value="">Selecione</option>
-					<option>Branca</option>
-					<option>Preta</option>
-					<option>Parda</option>
-					<option>Amarela</option>
-					<option>Indígena</option>
-				</select>
-			</label>
+			<FormField
+				id="nome"
+				v-model.trim="autor.nome"
+				label="Nome"
+				autocomplete="name"
+				:error="errors.nome"
+			/>
+			<FormField
+				id="email"
+				v-model.trim="autor.email"
+				label="Email"
+				type="email"
+				autocomplete="email"
+				:error="errors.email"
+			/>
+			<FormField id="profissao" v-model.trim="autor.profissao" label="Profissão" />
+			<FormField
+				id="biografia"
+				v-model.trim="autor.biografia"
+				label="Biografia"
+				type="textarea"
+				rows="4"
+			/>
+			<FormField
+				id="select_cidade"
+				v-model="autor.id_cidade"
+				label="Cidade"
+				type="select"
+				placeholder="Selecione a cidade"
+				:options="cidades"
+			/>
+			<FormField
+				id="genero"
+				v-model="autor.genero"
+				label="Gênero"
+				type="select"
+				:options="GENEROS"
+			/>
+			<FormField
+				id="cor_de_pele"
+				v-model="autor.cor_de_pele"
+				label="Cor/Raça"
+				type="select"
+				:options="CORES"
+			/>
 
 			<div v-if="autor.endereco_foto" class="field">
 				<span>Foto atual</span>
@@ -135,21 +78,21 @@
 				{{ submitError }}
 			</p>
 
-			<button type="submit" class="ui-button" :disabled="isSubmitting">
-				<span v-if="isSubmitting" class="btn-spinner" aria-hidden="true"></span>
-				{{ isSubmitting ? 'Salvando...' : 'Salvar alterações' }}
-			</button>
+			<SubmitButton :loading="isSubmitting" label="Salvar alterações" />
 		</form>
 	</section>
 </template>
 
 <script>
 import { api, getAuthConfig } from '../../../services/api'
+import { GENEROS, CORES, focusFirstInvalid } from '../../../services/forms'
+import SubmitButton from '../../atoms/SubmitButton.vue'
+import FormField from '../../molecules/FormField.vue'
 import FileDropzone from '../../molecules/FileDropzone.vue'
 
 export default {
 	name: 'AutorEditForm',
-	components: { FileDropzone },
+	components: { FormField, FileDropzone, SubmitButton },
 	props: {
 		autorId: {
 			type: [String, Number],
@@ -170,6 +113,8 @@ export default {
 	},
 	data() {
 		return {
+			GENEROS,
+			CORES,
 			autor: {
 				nome: '',
 				email: '',
@@ -207,6 +152,7 @@ export default {
 			this.submitError = ''
 
 			if (!this.validateForm()) {
+				this.$nextTick(focusFirstInvalid)
 				return
 			}
 

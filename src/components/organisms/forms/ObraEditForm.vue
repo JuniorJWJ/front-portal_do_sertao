@@ -11,51 +11,31 @@
 				<h1 id="obra-edit-title" class="page-title">Alterar obra</h1>
 			</div>
 
-			<label class="field" for="nome">
-				<span>Nome da obra</span>
-				<input
-					id="nome"
-					v-model.trim="obra.nome"
-					type="text"
-					name="nome"
-					class="form-control"
-					:aria-invalid="Boolean(errors.nome)"
-					aria-describedby="nome-error"
-				/>
-				<p v-if="errors.nome" id="nome-error" class="field-error">
-					{{ errors.nome }}
-				</p>
-			</label>
+			<FormField
+				id="nome"
+				v-model.trim="obra.nome"
+				label="Nome da obra"
+				:error="errors.nome"
+			/>
 
-			<label v-if="allowAuthorChange" class="field" for="select_autor">
-				<span>Autor</span>
-				<select
-					id="select_autor"
-					v-model="obra.id_autor"
-					name="select_autor"
-					class="form-select"
-				>
-					<option disabled value="">Selecione o autor</option>
-					<option v-for="autor in autores" :key="autor.id" :value="autor.id">
-						{{ autor.nome }}
-					</option>
-				</select>
-			</label>
-
-			<label class="field" for="select_genero_literario">
-				<span>Gênero literário</span>
-				<select
-					id="select_genero_literario"
-					v-model="obra.id_genero_literario"
-					name="select_genero_literario"
-					class="form-select"
-				>
-					<option disabled value="">Selecione o gênero</option>
-					<option v-for="genero in generos" :key="genero.id" :value="genero.id">
-						{{ genero.nome }}
-					</option>
-				</select>
-			</label>
+			<FormField
+				v-if="allowAuthorChange"
+				id="select_autor"
+				v-model="obra.id_autor"
+				label="Autor"
+				type="select"
+				placeholder="Selecione o autor"
+				:options="autores"
+			/>
+			<FormField
+				id="select_genero_literario"
+				v-model="obra.id_genero_literario"
+				label="Gênero literário"
+				type="select"
+				placeholder="Selecione o gênero"
+				:options="generos"
+				:error="errors.genero"
+			/>
 
 			<FileDropzone
 				id="pdfFile"
@@ -64,71 +44,43 @@
 				accept="application/pdf"
 				hint="Envie um novo PDF apenas se quiser substituir o atual."
 			/>
-
 			<FileDropzone
 				id="audioFile"
 				v-model="audioFile"
 				label="Arquivo de áudio (opcional)"
 				accept="audio/*"
 			/>
-
-			<label class="field" for="endereco_video">
-				<span>Link do vídeo do YouTube (opcional)</span>
-				<input
-					id="endereco_video"
-					v-model.trim="obra.endereco_video"
-					type="url"
-					name="endereco_video"
-					class="form-control"
-					placeholder="https://www.youtube.com/watch?v=..."
-				/>
-			</label>
-
-			<div class="field">
-				<p class="field-hint">
-					Ao marcar a opção abaixo, declaro que li e aceito os
-					<router-link to="/termos_de_uso">termos de uso</router-link>
-					do site, que incluem a autorização para o uso de minha imagem em
-					materiais de comunicação vinculados ao IFBA e outras plataformas.
-				</p>
-				<label class="check-field" for="autorizacao">
-					<input
-						id="autorizacao"
-						v-model="autorizacao"
-						type="checkbox"
-						:aria-invalid="Boolean(errors.autorizacao)"
-						aria-describedby="autorizacao-error"
-					/>
-					<span>Declaro que li e aceito os termos de uso</span>
-				</label>
-				<p
-					v-if="errors.autorizacao"
-					id="autorizacao-error"
-					class="field-error"
-				>
-					{{ errors.autorizacao }}
-				</p>
-			</div>
+			<FormField
+				id="endereco_video"
+				v-model.trim="obra.endereco_video"
+				label="Link do vídeo do YouTube (opcional)"
+				type="url"
+				placeholder="https://www.youtube.com/watch?v=..."
+				:error="errors.endereco_video"
+			/>
+			<TermsCheckbox v-model="autorizacao" :error="errors.autorizacao" />
 
 			<p v-if="submitError" class="notice error" role="alert">
 				{{ submitError }}
 			</p>
 
-			<button type="submit" class="ui-button" :disabled="isSubmitting">
-				<span v-if="isSubmitting" class="btn-spinner" aria-hidden="true"></span>
-				{{ isSubmitting ? 'Salvando...' : 'Salvar alterações' }}
-			</button>
+			<SubmitButton :loading="isSubmitting" label="Salvar alterações" />
 		</form>
 	</section>
 </template>
 
 <script>
 import { api, getAuthConfig } from '../../../services/api'
+import { focusFirstInvalid } from '../../../services/forms'
+import { youtubeEmbedUrl } from '../../../services/youtube'
+import SubmitButton from '../../atoms/SubmitButton.vue'
+import FormField from '../../molecules/FormField.vue'
 import FileDropzone from '../../molecules/FileDropzone.vue'
+import TermsCheckbox from '../../molecules/TermsCheckbox.vue'
 
 export default {
 	name: 'ObraEditForm',
-	components: { FileDropzone },
+	components: { FormField, FileDropzone, SubmitButton, TermsCheckbox },
 	props: {
 		obraId: {
 			type: [String, Number],
@@ -172,6 +124,10 @@ export default {
 				errors.autorizacao = 'É necessário aceitar os termos para prosseguir.'
 			}
 
+			if (this.obra.endereco_video && !youtubeEmbedUrl(this.obra.endereco_video)) {
+				errors.endereco_video = 'Cole um link de vídeo do YouTube (ex.: https://youtu.be/...) ou deixe em branco.'
+			}
+
 			this.errors = errors
 			return Object.keys(errors).length === 0
 		},
@@ -179,6 +135,7 @@ export default {
 			this.submitError = ''
 
 			if (!this.validateForm()) {
+				this.$nextTick(focusFirstInvalid)
 				return
 			}
 

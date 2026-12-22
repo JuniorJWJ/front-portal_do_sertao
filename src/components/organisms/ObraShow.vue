@@ -67,6 +67,7 @@
 
 <script>
 import { api, getAuthConfig } from '../../services/api'
+import { youtubeEmbedUrl } from '../../services/youtube'
 
 export default {
 	name: 'ObraShow',
@@ -82,9 +83,7 @@ export default {
 	},
 	computed: {
 		videoEmbedUrl() {
-			return this.obra.endereco_video
-				? this.embedYouTubeURL(this.obra.endereco_video)
-				: ''
+			return youtubeEmbedUrl(this.obra.endereco_video || '')
 		},
 	},
 	methods: {
@@ -121,26 +120,6 @@ export default {
 		},
 		goBack() {
 			window.history.back()
-		},
-		embedYouTubeURL(url) {
-			// Aceita watch?v=, youtu.be/, shorts/ e embed/
-			try {
-				const parsed = new URL(url)
-				let videoId = ''
-
-				if (parsed.hostname.includes('youtu.be')) {
-					videoId = parsed.pathname.slice(1).split('/')[0]
-				} else if (parsed.searchParams.get('v')) {
-					videoId = parsed.searchParams.get('v')
-				} else {
-					const match = parsed.pathname.match(/\/(shorts|embed)\/([^/]+)/)
-					videoId = match ? match[2] : ''
-				}
-
-				return videoId ? `https://www.youtube.com/embed/${videoId}` : ''
-			} catch {
-				return ''
-			}
 		},
 	},
 	created() {

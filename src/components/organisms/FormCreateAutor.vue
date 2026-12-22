@@ -5,221 +5,135 @@
 				<p class="eyebrow">Cadastro</p>
 				<h1 id="create-autor-title" class="page-title">Registrar autor</h1>
 				<p class="muted">
-					Preencha seus dados. O cadastro passa por aprovação antes de ser
-					publicado.
+					Todos os campos são obrigatórios. O cadastro passa por aprovação
+					antes de ser publicado.
 				</p>
 			</div>
 
-			<label class="field" for="email">
-				<span>Email</span>
-				<span class="input-icon-wrap">
-					<AppIcon class="leading-icon" name="mail" :size="18" />
-					<input
-						id="email"
-						v-model.trim="form.email"
-						type="email"
-						name="email"
-						class="form-control has-leading-icon"
-						autocomplete="email"
-						:aria-invalid="Boolean(errors.email)"
-						aria-describedby="email-error"
-					/>
-				</span>
-				<p v-if="errors.email" id="email-error" class="field-error">
-					{{ errors.email }}
-				</p>
-			</label>
+			<fieldset>
+				<legend>1. Acesso</legend>
+				<FormField
+					id="email"
+					v-model.trim="form.email"
+					label="Email"
+					type="email"
+					icon="mail"
+					autocomplete="email"
+					:error="errors.email"
+				/>
+				<PasswordField
+					id="password"
+					v-model="form.password"
+					autocomplete="new-password"
+					:error="errors.password"
+				/>
+				<PasswordField
+					id="confirmpassword"
+					v-model="form.confirmpassword"
+					label="Confirmar senha"
+					name="confirmpassword"
+					autocomplete="new-password"
+					:error="errors.confirmpassword"
+				/>
+			</fieldset>
 
-			<PasswordField
-				id="password"
-				v-model="form.password"
-				autocomplete="new-password"
-				:error="errors.password"
-			/>
-
-			<PasswordField
-				id="confirmpassword"
-				v-model="form.confirmpassword"
-				label="Confirmar senha"
-				name="confirmpassword"
-				autocomplete="new-password"
-				:error="errors.confirmpassword"
-			/>
-
-			<label class="field" for="nome">
-				<span>Nome</span>
-				<input
+			<fieldset>
+				<legend>2. Sobre você</legend>
+				<FormField
 					id="nome"
 					v-model.trim="form.nome"
-					type="text"
-					name="nome"
-					class="form-control"
+					label="Nome"
 					autocomplete="name"
-					:aria-invalid="Boolean(errors.nome)"
-					aria-describedby="nome-error"
+					:error="errors.nome"
 				/>
-				<p v-if="errors.nome" id="nome-error" class="field-error">
-					{{ errors.nome }}
-				</p>
-			</label>
-
-			<label class="field" for="profissao">
-				<span>Profissão</span>
-				<input
+				<FormField
 					id="profissao"
 					v-model.trim="form.profissao"
-					type="text"
-					name="profissao"
-					class="form-control"
-					:aria-invalid="Boolean(errors.profissao)"
-					aria-describedby="profissao-error"
+					label="Profissão"
+					:error="errors.profissao"
 				/>
-				<p v-if="errors.profissao" id="profissao-error" class="field-error">
-					{{ errors.profissao }}
-				</p>
-			</label>
-
-			<label class="field" for="biografia">
-				<span>Biografia</span>
-				<textarea
+				<FormField
 					id="biografia"
 					v-model.trim="form.biografia"
-					name="biografia"
+					label="Biografia"
+					type="textarea"
 					rows="4"
-					class="form-control"
-					:aria-invalid="Boolean(errors.biografia)"
-					aria-describedby="biografia-error"
-				></textarea>
-				<p v-if="errors.biografia" id="biografia-error" class="field-error">
-					{{ errors.biografia }}
-				</p>
-			</label>
-
-			<label class="field" for="select_cidade">
-				<span>Cidade</span>
-				<select
+					:error="errors.biografia"
+				/>
+				<FormField
 					id="select_cidade"
 					v-model="form.cidade"
-					name="select_cidade"
-					class="form-select"
-					:aria-invalid="Boolean(errors.cidade)"
-					aria-describedby="cidade-error"
-				>
-					<option disabled value="">Selecione a cidade</option>
-					<option
-						v-for="cidade in cidades"
-						:key="cidade.id"
-						:value="cidade.id"
-					>
-						{{ cidade.nome }}
-					</option>
-				</select>
-				<p v-if="errors.cidade" id="cidade-error" class="field-error">
-					{{ errors.cidade }}
-				</p>
-			</label>
-
-			<label class="field" for="genero">
-				<span>Gênero</span>
-				<select
+					label="Cidade"
+					type="select"
+					placeholder="Selecione a cidade"
+					:options="cidades"
+					:error="errors.cidade"
+				/>
+				<FormField
 					id="genero"
 					v-model="form.genero"
-					name="genero"
-					class="form-select"
-					:aria-invalid="Boolean(errors.genero)"
-					aria-describedby="genero-error"
-				>
-					<option disabled value="">Selecione</option>
-					<option>Masculino</option>
-					<option>Feminino</option>
-					<option>Prefiro não informar</option>
-				</select>
-				<p v-if="errors.genero" id="genero-error" class="field-error">
-					{{ errors.genero }}
-				</p>
-			</label>
-
-			<label class="field" for="cor_de_pele">
-				<span>Cor/Raça</span>
-				<select
+					label="Gênero"
+					type="select"
+					:options="GENEROS"
+					:error="errors.genero"
+				/>
+				<FormField
 					id="cor_de_pele"
 					v-model="form.cor_de_pele"
-					name="cor_de_pele"
-					class="form-select"
-					:aria-invalid="Boolean(errors.cor_de_pele)"
-					aria-describedby="cor-error"
-				>
-					<option disabled value="">Selecione</option>
-					<option>Branca</option>
-					<option>Preta</option>
-					<option>Parda</option>
-					<option>Amarela</option>
-					<option>Indígena</option>
-				</select>
-				<p v-if="errors.cor_de_pele" id="cor-error" class="field-error">
-					{{ errors.cor_de_pele }}
-				</p>
-			</label>
+					label="Cor/Raça"
+					type="select"
+					:options="CORES"
+					:error="errors.cor_de_pele"
+				/>
+			</fieldset>
 
-			<FileDropzone
-				id="foto"
-				v-model="file"
-				label="Foto de perfil"
-				accept="image/jpeg, image/pjpeg, image/png"
-				hint="Somente imagens JPEG ou PNG."
-				:error="errors.file"
-				@update:model-value="errors.file = ''"
-			/>
-
-			<div class="field">
-				<p class="field-hint">
-					Ao marcar a opção abaixo, declaro que li e aceito os
-					<router-link to="/termos_de_uso">termos de uso</router-link>
-					do site, que incluem a autorização para o uso de minha imagem em
-					materiais de comunicação vinculados ao IFBA e outras plataformas.
-				</p>
-				<label class="check-field" for="autorizacao">
-					<input
-						id="autorizacao"
-						v-model="form.autorizacao"
-						type="checkbox"
-						:aria-invalid="Boolean(errors.autorizacao)"
-						aria-describedby="autorizacao-error"
-					/>
-					<span>Declaro que li e aceito os termos de uso</span>
-				</label>
-				<p
-					v-if="errors.autorizacao"
-					id="autorizacao-error"
-					class="field-error"
-				>
-					{{ errors.autorizacao }}
-				</p>
-			</div>
+			<fieldset>
+				<legend>3. Foto e termos</legend>
+				<FileDropzone
+					id="foto"
+					v-model="file"
+					label="Foto de perfil"
+					accept="image/jpeg, image/pjpeg, image/png"
+					hint="Somente imagens JPEG ou PNG."
+					:error="errors.file"
+					@update:model-value="errors.file = ''"
+				/>
+				<TermsCheckbox v-model="form.autorizacao" :error="errors.autorizacao" />
+			</fieldset>
 
 			<p v-if="submitError" class="notice error" role="alert">
 				{{ submitError }}
 			</p>
 
-			<button type="submit" class="ui-button" :disabled="isSubmitting">
-				<span v-if="isSubmitting" class="btn-spinner" aria-hidden="true"></span>
-				{{ isSubmitting ? 'Enviando...' : 'Salvar' }}
-			</button>
+			<SubmitButton
+				:loading="isSubmitting"
+				label="Enviar cadastro"
+				loading-label="Enviando..."
+			/>
+
+			<p class="form-footer">
+				Já tem conta? <router-link to="/log_user">Entrar</router-link>
+			</p>
 		</form>
 	</section>
 </template>
 
 <script>
 import { api } from '../../services/api'
-import AppIcon from '../atoms/AppIcon.vue'
+import { GENEROS, CORES, focusFirstInvalid } from '../../services/forms'
+import SubmitButton from '../atoms/SubmitButton.vue'
+import FormField from '../molecules/FormField.vue'
 import PasswordField from '../molecules/PasswordField.vue'
 import FileDropzone from '../molecules/FileDropzone.vue'
+import TermsCheckbox from '../molecules/TermsCheckbox.vue'
 
 export default {
 	name: 'FormCreateAutor',
-	components: { AppIcon, PasswordField, FileDropzone },
+	components: { FormField, PasswordField, FileDropzone, SubmitButton, TermsCheckbox },
 	data() {
 		return {
+			GENEROS,
+			CORES,
 			form: {
 				email: '',
 				password: '',
@@ -277,6 +191,7 @@ export default {
 			this.submitError = ''
 
 			if (!this.validateForm()) {
+				this.$nextTick(focusFirstInvalid)
 				return
 			}
 
