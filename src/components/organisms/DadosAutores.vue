@@ -12,9 +12,14 @@
 			{{ errorMessage }}
 		</div>
 		<div v-else class="charts-grid">
-			<CityChart v-if="cityChartData" :chartData="cityChartData" />
-			<GenderChart v-if="genderChartData" :chartData="genderChartData" />
-			<ColorChart v-if="colorChartData" :chartData="colorChartData" />
+			<ChartCard
+				v-for="chart in charts"
+				:key="chart.title"
+				:title="chart.title"
+				:type="chart.type"
+				:wide="chart.wide"
+				:chart-data="chart.data"
+			/>
 		</div>
 	</section>
 </template>
@@ -23,26 +28,16 @@
 import { api } from '../../services/api'
 import { chartPalette } from '../../services/chartTheme'
 import PageHeader from '../molecules/PageHeader.vue'
-import CityChart from '../molecules/CityChart.vue'
-import GenderChart from '../molecules/GenderChart.vue'
-import ColorChart from '../molecules/ColorChart.vue'
+import ChartCard from '../molecules/ChartCard.vue'
 
 export default {
 	name: 'DadosAutores',
-	components: {
-		PageHeader,
-		CityChart,
-		GenderChart,
-		ColorChart,
-	},
+	components: { PageHeader, ChartCard },
 	data() {
 		return {
-			cityChartData: null,
-			genderChartData: null,
-			colorChartData: null,
-			cidades: [],
+			charts: [],
 			cityNames: {},
-			autores: { autor: [] },
+			autores: [],
 			loading: true,
 			errorMessage: '',
 		}
@@ -51,80 +46,18 @@ export default {
 		this.fetchData()
 	},
 	methods: {
-		async getCidades() {
-			const res = await api.get('/lista_cidade')
-			this.cidades = res.data?.cidade || []
-			this.cityNames = this.cidades.reduce((acc, cidade) => {
-				acc[cidade.id] = cidade.nome
-				return acc
-			}, {})
-		},
-
-		async getAutores() {
-			const res = await api.get('/lista_autor')
-			this.autores = res.data || { autor: [] }
-		},
-
-		/** Conta ocorrências e monta o dataset com a paleta do tema */
-		buildChartData(counts, label) {
+		/** Conta autores por valor de um campo e monta o dataset com a paleta do tema. */
+		countBy(label, value) {
+			const counts = {}
+			this.autores.forEach((autor) => {
+				const key = value(autor)
+				counts[key] = (counts[key] || 0) + 1
+			})
 			const labels = Object.keys(counts)
-			const palette = chartPalette(labels.length)
-
 			return {
 				labels,
-				datasets: [
-					{
-						label,
-						data: Object.values(counts),
-						backgroundColor: palette.backgroundColor,
-						borderColor: palette.borderColor,
-						borderWidth: 1,
-					},
-				],
+				datasets: [{ label, data: Object.values(counts), ...chartPalette(labels.length), borderWidth: 1 }],
 			}
-		},
-
-		processCityData() {
-			if (!this.autores.autor.length) return
-
-			const cityCounts = this.autores.autor.reduce((acc, autor) => {
-				const cityName = this.cityNames[autor.id_cidade] || 'Desconhecida'
-				acc[cityName] = (acc[cityName] || 0) + 1
-				return acc
-			}, {})
-
-			this.cityChartData = this.buildChartData(
-				cityCounts,
-				'Número de Autores por Cidade'
-			)
-		},
-
-		processGenderData() {
-			if (!this.autores.autor.length) return
-
-			const genderCounts = this.autores.autor.reduce((acc, autor) => {
-				acc[autor.genero] = (acc[autor.genero] || 0) + 1
-				return acc
-			}, {})
-
-			this.genderChartData = this.buildChartData(
-				genderCounts,
-				'Distribuição de Gênero dos Autores'
-			)
-		},
-
-		processColorData() {
-			if (!this.autores.autor.length) return
-
-			const colorCounts = this.autores.autor.reduce((acc, autor) => {
-				acc[autor.cor_de_pele] = (acc[autor.cor_de_pele] || 0) + 1
-				return acc
-			}, {})
-
-			this.colorChartData = this.buildChartData(
-				colorCounts,
-				'Distribuição de Cor/Raça dos Autores'
-			)
 		},
 
 		async fetchData() {
@@ -132,10 +65,34 @@ export default {
 			this.errorMessage = ''
 
 			try {
-				await Promise.all([this.getCidades(), this.getAutores()])
-				this.processCityData()
-				this.processGenderData()
-				this.processColorData()
+				const [cidades, autores] = await Promise.all([
+					api.get('/lista_cidade'),
+					api.get('/lista_autor'),
+				])
+				this.cityNames = Object.fromEntries(
+					(cidades.data?.cidade || []).map((c) => [c.id, c.nome])
+				)
+				this.autores = autores.data?.autor || []
+				if (!this.autores.length) return
+
+				this.charts = [
+					{
+						title: 'Autores por Cidade',
+						type: 'bar',
+						wide: true,
+						data: this.countBy('Número de Autores por Cidade', (a) => this.cityNames[a.id_cidade] || 'Desconhecida'),
+					},
+					{
+						title: 'Distribuição de Gênero dos Autores',
+						type: 'pie',
+						data: this.countBy('Gênero', (a) => a.genero),
+					},
+					{
+						title: 'Distribuição de Cor/Raça dos Autores',
+						type: 'pie',
+						data: this.countBy('Cor/Raça', (a) => a.cor_de_pele),
+					},
+				]
 			} catch (error) {
 				console.error(error)
 				this.errorMessage = 'Não foi possível carregar os dados dos autores.'

@@ -1,16 +1,15 @@
 <template>
-	<div>
-		<FormEditObraByOwner />
-	</div>
+	<ObraEditForm
+		:obra-id="$route.params.id"
+		redirect-route-name="MinhasObrasView"
+	/>
 </template>
 
 <script>
-import FormEditObraByOwner from '../components/organisms/FormEditObraByOwner.vue'
+import ObraEditForm from '../components/organisms/forms/ObraEditForm.vue'
 
 export default {
 	name: 'ObraEditByOwnerView',
-	components: {
-		FormEditObraByOwner,
-	},
+	components: { ObraEditForm },
 }
 </script>

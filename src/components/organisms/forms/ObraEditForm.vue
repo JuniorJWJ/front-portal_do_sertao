@@ -58,8 +58,6 @@
 				placeholder="https://www.youtube.com/watch?v=..."
 				:error="errors.endereco_video"
 			/>
-			<TermsCheckbox v-model="autorizacao" :error="errors.autorizacao" />
-
 			<p v-if="submitError" class="notice error" role="alert">
 				{{ submitError }}
 			</p>
@@ -76,11 +74,10 @@ import { youtubeEmbedUrl } from '../../../services/youtube'
 import SubmitButton from '../../atoms/SubmitButton.vue'
 import FormField from '../../molecules/FormField.vue'
 import FileDropzone from '../../molecules/FileDropzone.vue'
-import TermsCheckbox from '../../molecules/TermsCheckbox.vue'
 
 export default {
 	name: 'ObraEditForm',
-	components: { FormField, FileDropzone, SubmitButton, TermsCheckbox },
+	components: { FormField, FileDropzone, SubmitButton },
 	props: {
 		obraId: {
 			type: [String, Number],
@@ -103,7 +100,6 @@ export default {
 				id_genero_literario: '',
 				endereco_video: '',
 			},
-			autorizacao: false,
 			autores: [],
 			generos: [],
 			pdfFile: null,
@@ -120,9 +116,6 @@ export default {
 			const errors = {}
 
 			if (!this.obra.nome) errors.nome = 'Preencha o nome da obra.'
-			if (!this.autorizacao) {
-				errors.autorizacao = 'É necessário aceitar os termos para prosseguir.'
-			}
 
 			if (this.obra.endereco_video && !youtubeEmbedUrl(this.obra.endereco_video)) {
 				errors.endereco_video = 'Cole um link de vídeo do YouTube (ex.: https://youtu.be/...) ou deixe em branco.'

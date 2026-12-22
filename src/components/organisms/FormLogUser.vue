@@ -1,6 +1,6 @@
 <template>
 	<section class="login-page" aria-labelledby="login-title">
-		<form class="login-card" @submit.prevent="logUser">
+		<form class="login-card" novalidate @submit.prevent="logUser">
 			<div>
 				<p class="eyebrow">Acesso</p>
 				<h1 id="login-title" class="page-title">Entrar no Portal</h1>
@@ -15,7 +15,6 @@
 				name="email"
 				icon="mail"
 				autocomplete="email"
-				required
 			/>
 
 			<PasswordField
@@ -69,7 +68,7 @@ export default {
 		/** Volta para a página que exigiu login, se houver. */
 		goAfterLogin() {
 			const redirect = this.$route.query.redirect
-			if (typeof redirect === 'string' && redirect.startsWith('/')) {
+			if (typeof redirect === 'string' && /^\/(?!\/)/.test(redirect)) {
 				this.$router.replace(redirect)
 				return
 			}

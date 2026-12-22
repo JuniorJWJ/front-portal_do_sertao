@@ -1,16 +1,22 @@
 <template>
-	<div>
-		<FormEditPerfil />
-	</div>
+	<AutorEditForm
+		:autor-id="userId"
+		redirect-route-name="AutorPerfilView"
+		title="Editar perfil"
+		eyebrow="Minha conta"
+	/>
 </template>
 
 <script>
-import FormEditPerfil from '../components/organisms/FormEditPerfil.vue'
+import { getCurrentUser } from '../services/auth'
+import AutorEditForm from '../components/organisms/forms/AutorEditForm.vue'
 
+// A rota exige login (meta.auth), então o token sempre existe aqui.
 export default {
 	name: 'AutorEditPerfilView',
-	components: {
-		FormEditPerfil,
+	components: { AutorEditForm },
+	data() {
+		return { userId: getCurrentUser().id }
 	},
 }
 </script>

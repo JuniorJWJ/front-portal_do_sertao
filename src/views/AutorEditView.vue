@@ -1,16 +1,17 @@
 <template>
-	<div>
-		<FormEditAutor />
-	</div>
+	<AutorEditForm
+		:autor-id="$route.params.id"
+		redirect-route-name="AutorEditList"
+		title="Alterar autor"
+		eyebrow="Administração"
+	/>
 </template>
 
 <script>
-import FormEditAutor from '../components/organisms/FormEditAutor.vue'
+import AutorEditForm from '../components/organisms/forms/AutorEditForm.vue'
 
 export default {
 	name: 'AutorEditView',
-	components: {
-		FormEditAutor,
-	},
+	components: { AutorEditForm },
 }
 </script>

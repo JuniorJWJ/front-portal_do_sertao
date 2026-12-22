@@ -119,7 +119,9 @@ export default {
 			this.generoNome = res.data.generoLiterario?.[0]?.nome || ''
 		},
 		goBack() {
-			window.history.back()
+			// Sem histórico interno (link direto), vai para a lista em vez de sair do site.
+			if (window.history.state?.back) this.$router.back()
+			else this.$router.push({ name: 'ObraView' })
 		},
 	},
 	created() {
